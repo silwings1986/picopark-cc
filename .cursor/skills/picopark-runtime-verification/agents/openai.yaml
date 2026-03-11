@@ -1,0 +1,4 @@
+interface:
+  display_name: "PicoPark Runtime Verification"
+  short_description: "Help verify picopark-cc multiplayer runtime flows"
+  default_prompt: "Use $picopark-runtime-verification to validate the current multiplayer runtime flow in this repository."

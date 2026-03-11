@@ -1,0 +1,46 @@
+---
+description: Unity Editor workflow rules for picopark-cc project
+alwaysApply: true
+---
+
+# Unity Editor Workflow Rules
+
+## Scene Switching Policy
+
+When using Unity Skills API to modify scenes in the Unity Editor:
+
+1. After switching to any non-Lobby scene (e.g. Level01, Level02, etc.) and completing all modifications, you **MUST** switch the active scene back to `Lobby` before asking the user to test.
+2. Use `scene_load scenePath="Assets/Game/Scenes/Lobby.unity"` as the final step before handing control back to the user.
+3. This ensures the user always starts testing from the Lobby scene, which is the correct entry point for the game flow.
+
+```python
+# Example: after editing Level01
+call_skill('scene_save')
+call_skill('scene_load', scenePath='Assets/Game/Scenes/Lobby.unity')
+# NOW inform the user to test
+```
+
+## Class Naming - Avoid Corgi Engine Conflicts
+
+Corgi Engine defines many common class names (e.g. `LevelManager`, `InputManager`, `GameManager`). When creating new scripts in the `Game` namespace:
+
+- Always check if Corgi Engine already has a class with the same name
+- If there is a conflict, prefix with `Game` (e.g. `GameLevelManager` instead of `LevelManager`)
+- When using `component_add` via Unity Skills, always use the fully qualified type name (e.g. `Game.GameLevelManager`) to avoid resolving to the wrong class
+
+## Platform Collider Alignment
+
+Platforms using 3D Plane meshes (`MeshFilter` + `MeshRenderer`) with `BoxCollider2D`:
+
+- The Plane mesh surface sits at local Y=0, but BoxCollider2D with size (1,1) centers at (0,0)
+- Set `BoxCollider2D.offset` to `(0, -0.5)` so the collider top aligns with the visual surface
+- Always verify collider bounds match the visual after creating new platforms
+
+## UTF-8 Encoding Policy
+
+When reading, creating, or editing files in this project that contain Chinese text or may be processed in Chinese:
+
+- Always use UTF-8 encoding explicitly.
+- In PowerShell, prefer APIs or commands that specify UTF-8 instead of relying on the shell default encoding.
+- When rewriting project rules, docs, scripts, or scene-adjacent text assets, preserve UTF-8 to avoid mojibake.
+- When printing Chinese text in terminal automation, prefer UTF-8-capable commands or explicit UTF-8 read/write paths.
